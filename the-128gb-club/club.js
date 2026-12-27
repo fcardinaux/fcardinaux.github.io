@@ -198,8 +198,8 @@
   // ------------------------------------------------------------ tabs and documents
   var REPO = "https://github.com/fcardinaux/the-128gb-club/blob/main/";
   var RAW = "https://raw.githubusercontent.com/fcardinaux/the-128gb-club/main/";
-  var TABS = { models: 1, taxonomies: 1, glossary: 1, method: 1 };
-  var PAGES = { "glossary.md": "#glossary", "research-method.md": "#method", "model-comparison.md": "#models" };
+  var TABS = { models: 1, runtimes: 1, agents: 1, taxonomies: 1, glossary: 1, method: 1 };
+  var PAGES = { "runtimes.md": "#runtimes", "agents.md": "#agents", "glossary.md": "#glossary", "research-method.md": "#method", "model-comparison.md": "#models" };
   var loaded = {};
 
   function resolve(base, href) {
@@ -254,10 +254,8 @@
       a.setAttribute("aria-selected", a.getAttribute("data-tab") === tab ? "true" : "false");
     });
     document.querySelectorAll(".club-panel").forEach(function (p) { p.hidden = p.getAttribute("data-panel") !== tab; });
-    if (tab === "glossary" || tab === "method") {
-      var box = document.querySelector('[data-doc-target="' + tab + '"]');
-      loadDoc(box, box.getAttribute("data-doc-src"));
-    }
+    var box = document.querySelector('[data-doc-target="' + tab + '"][data-doc-src]');
+    if (box) loadDoc(box, box.getAttribute("data-doc-src"));
     if (tab === "taxonomies") {
       var links = document.querySelectorAll(".tax-list a");
       var chosen = sub ? "taxonomies/" + sub + ".md" : links[0].getAttribute("data-doc");

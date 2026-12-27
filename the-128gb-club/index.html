@@ -42,6 +42,14 @@ description: Open-weight AI models for machines with 128 GB of unified memory - 
     .club-doc td[data-label]:not(:first-child)::before { content:attr(data-label) ": "; color:var(--muted); font-size:.9em; }
     .club-doc td:empty { display:none; }
   }
+  /* Tables with many columns: one card per row, at every width. */
+  .as-cards table, .as-cards tbody, .as-cards tr, .as-cards td { display:block; width:auto; min-width:0; }
+  .as-cards table { font-size:.93em; }
+  .as-cards thead { display:none; }
+  .as-cards tr { border:1px solid var(--line); border-radius:10px; margin:0 0 12px; padding:10px 14px; background:var(--surface); }
+  .as-cards td { border:0; padding:4px 0; }
+  .as-cards td:first-child { font-weight:700; font-size:1.1em; }
+  .as-cards td[data-label]:not(:first-child)::before { content:attr(data-label) ": "; color:var(--muted); font-weight:600; }
   .club-doc .doc-src { color:var(--muted); font-size:.88em; margin-top:20px; }
   /* Model browser */
   #club-browser { margin:28px 0 32px; }
@@ -143,6 +151,8 @@ description: Open-weight AI models for machines with 128 GB of unified memory - 
 
 <div class="club-tabs" role="tablist" aria-label="Sections">
   <a href="#models" role="tab" data-tab="models">Models</a>
+  <a href="#runtimes" role="tab" data-tab="runtimes">Runtimes</a>
+  <a href="#agents" role="tab" data-tab="agents">Agents</a>
   <a href="#taxonomies" role="tab" data-tab="taxonomies">Taxonomies</a>
   <a href="#glossary" role="tab" data-tab="glossary">Glossary</a>
   <a href="#method" role="tab" data-tab="method">Method</a>
@@ -179,6 +189,14 @@ description: Open-weight AI models for machines with 128 GB of unified memory - 
   <div data-k="list"></div>
   <noscript><p>The list needs JavaScript. See the <a href="https://github.com/fcardinaux/the-128gb-club/blob/main/model-comparison.md">comparison on GitHub</a>.</p></noscript>
 </div>
+</div>
+
+<div class="club-panel" data-panel="runtimes" role="tabpanel" hidden>
+  <div class="club-doc as-cards" data-doc-target="runtimes" data-doc-src="runtimes.md"></div>
+</div>
+
+<div class="club-panel" data-panel="agents" role="tabpanel" hidden>
+  <div class="club-doc as-cards" data-doc-target="agents" data-doc-src="agents.md"></div>
 </div>
 
 <div class="club-panel" data-panel="taxonomies" role="tabpanel" hidden>
