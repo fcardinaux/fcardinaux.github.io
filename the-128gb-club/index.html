@@ -42,14 +42,6 @@ description: Open-weight AI models for machines with 128 GB of unified memory - 
     .club-doc td[data-label]:not(:first-child)::before { content:attr(data-label) ": "; color:var(--muted); font-size:.9em; }
     .club-doc td:empty { display:none; }
   }
-  /* Tables with many columns: one card per row, at every width. */
-  .as-cards table, .as-cards tbody, .as-cards tr, .as-cards td { display:block; width:auto; min-width:0; }
-  .as-cards table { font-size:.93em; }
-  .as-cards thead { display:none; }
-  .as-cards tr { border:1px solid var(--line); border-radius:10px; margin:0 0 12px; padding:10px 14px; background:var(--surface); }
-  .as-cards td { border:0; padding:4px 0; }
-  .as-cards td:first-child { font-weight:700; font-size:1.1em; }
-  .as-cards td[data-label]:not(:first-child)::before { content:attr(data-label) ": "; color:var(--muted); font-weight:600; }
   .club-doc .doc-src { color:var(--muted); font-size:.88em; margin-top:20px; }
   /* Model browser */
   #club-browser { margin:28px 0 32px; }
@@ -96,7 +88,7 @@ description: Open-weight AI models for machines with 128 GB of unified memory - 
   .sources { padding-left:18px; font-size:.9em; }
   .permalink { font-size:.88em; margin-top:10px !important; }
   .empty { color:var(--muted); }
-  #club-browser:not(.ready) .filters, #club-browser:not(.ready) .browser-bar { opacity:.5; pointer-events:none; }
+  #club-browser:not(.ready) .filters, #club-browser:not(.ready) .browser-bar, .software:not(.ready) .filters, .software:not(.ready) .browser-bar { opacity:.5; pointer-events:none; }
 </style>
 
 <div class="club-hero">
@@ -192,11 +184,83 @@ description: Open-weight AI models for machines with 128 GB of unified memory - 
 </div>
 
 <div class="club-panel" data-panel="runtimes" role="tabpanel" hidden>
-  <div class="club-doc as-cards" data-doc-target="runtimes" data-doc-src="runtimes.md"></div>
+  <div class="software" data-software="runtimes">
+  <p class="lead">Software that runs open-weight models on your own machine. Facts only, no ranking. Also as <a href="https://github.com/fcardinaux/the-128gb-club/blob/main/runtimes.md">one table on GitHub</a>.</p>
+  <div class="filters">
+    <label>Search<input type="search" data-k="q" placeholder="Name, use or maintainer" autocomplete="off"></label>
+    <label>Model format<select data-k="tags">
+      <option value="">Any format</option>
+      <option>GGUF</option>
+      <option>MLX</option>
+      <option>safetensors</option>
+    </select></label>
+    <label>Platform<select data-k="platform">
+      <option value="">Any platform</option>
+      <option>macOS</option>
+      <option>Linux</option>
+      <option>Windows</option>
+      <option>Android</option>
+      <option>iOS</option>
+    </select></label>
+    <label>Licence<select data-k="licence">
+      <option value="">Any licence</option>
+      <option>Apache 2.0</option>
+      <option>MIT</option>
+      <option value="other">Other licences</option>
+    </select></label>
+    <label>Sort<select data-k="sort">
+      <option value="">By name</option>
+      <option value="new">Latest version first</option>
+    </select></label>
+  </div>
+  <div class="browser-bar"><span><strong data-k="count">Loading…</strong></span><button type="button" data-k="reset">Reset filters</button></div>
+  <div data-k="list"></div>
+  <p class="empty">"Not found" means that the official pages read do not say it, not that the thing does not exist. The number of security advisories is not a measure of safety: it also depends on how much a project is examined and on whether it publishes what it fixes.</p>
+</div>
 </div>
 
 <div class="club-panel" data-panel="agents" role="tabpanel" hidden>
-  <div class="club-doc as-cards" data-doc-target="agents" data-doc-src="agents.md"></div>
+  <div class="software" data-software="agents">
+  <p class="lead">Open-source agents that can work with a model running on the same machine. With a remote model provider, prompts leave the machine. Facts only, no ranking. Also as <a href="https://github.com/fcardinaux/the-128gb-club/blob/main/agents.md">one table on GitHub</a>.</p>
+  <div class="filters">
+    <label>Search<input type="search" data-k="q" placeholder="Name, use or maintainer" autocomplete="off"></label>
+    <label>Use<select data-k="use">
+      <option value="">Any use</option>
+      <option value="coding">Coding</option>
+      <option value="assistant">Personal assistant</option>
+      <option value="general">General</option>
+    </select></label>
+    <label>Local runtime named<select data-k="tags">
+      <option value="">Any</option>
+      <option>Ollama</option>
+      <option>llama.cpp</option>
+      <option>LM Studio</option>
+      <option>vLLM</option>
+      <option>SGLang</option>
+    </select></label>
+    <label>Platform<select data-k="platform">
+      <option value="">Any platform</option>
+      <option>macOS</option>
+      <option>Linux</option>
+      <option>Windows</option>
+      <option>Android</option>
+      <option>iOS</option>
+    </select></label>
+    <label>Licence<select data-k="licence">
+      <option value="">Any licence</option>
+      <option>Apache 2.0</option>
+      <option>MIT</option>
+      <option value="other">Other licences</option>
+    </select></label>
+    <label>Sort<select data-k="sort">
+      <option value="">By name</option>
+      <option value="new">Latest version first</option>
+    </select></label>
+  </div>
+  <div class="browser-bar"><span><strong data-k="count">Loading…</strong></span><button type="button" data-k="reset">Reset filters</button></div>
+  <div data-k="list"></div>
+  <p class="empty">"Not found" means that the official pages read do not say it, not that the thing does not exist. The number of security advisories is not a measure of safety: it also depends on how much a project is examined and on whether it publishes what it fixes.</p>
+</div>
 </div>
 
 <div class="club-panel" data-panel="taxonomies" role="tabpanel" hidden>

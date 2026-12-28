@@ -249,6 +249,86 @@
         box.innerHTML = '<p class="empty">Could not load it. <a href="' + REPO + path + '">Read it on GitHub</a>.</p>';
       });
   }
+  // ------------------------------------------------------------ runtimes and agents (software.json)
+  var USES = { coding: "Coding", assistant: "Personal assistant", general: "General" };
+  var software = null;
+
+  function toolTags(r) { return (r.formats || r.local_models).tags; }
+  function toolCard(r, kind) {
+    var chips = '<span class="chip lic' + (r.licence["class"] === "other" ? " other" : "") + '">' +
+      esc(r.licence["class"] === "other" ? "Other licence" : r.licence["class"]) + "</span>" +
+      (r.version.date ? '<span class="chip">' + esc(month(r.version.date)) + "</span>" : "") +
+      toolTags(r).concat(r.platforms.tags).map(function (x) { return '<span class="chip">' + esc(x) + "</span>"; }).join("");
+    var rows = [
+      ["Licence", r.licence.text],
+      ["Version", r.version.text + (r.version.date ? ", " + date(r.version.date) : "")],
+      ["Platforms", r.platforms.text],
+      r.formats ? ["Model formats", r.formats.text] : ["Local models", r.local_models.text],
+      ["Maintainers", r.maintainers], ["Funding", r.funding],
+      ["What it downloads or sends", r.data], ["Published security advisories", r.advisories]
+    ].map(function (x) { return "<tr><th>" + esc(x[0]) + "</th><td>" + rich(x[1]) + "</td></tr>"; }).join("");
+    var speeds = (r.speeds || []).map(function (s) {
+      return "<li>" + rich(s.model) + ": " + rich(s.result) + " (" + link(s.source.url, s.source.label) + ")</li>";
+    }).join("");
+    return '<details class="model" id="' + esc(kind + "/" + r.id) + '"><summary>' +
+      '<span class="head"><span class="name">' + esc(r.name) + '</span><span class="cat">' +
+      esc((r.uses || []).map(function (u) { return USES[u] || u; }).join(", ")) + "</span></span>" +
+      '<span class="usage">' + rich(r.use) + '</span><span class="chips">' + chips + "</span></summary>" +
+      '<div class="body"><div class="facts-wrap"><table class="facts">' + rows + "</table></div>" +
+      (speeds ? '<h4>Speeds claimed by the authors</h4><p class="note">Tokens per second on an M5 Max, measured by the authors with their own settings: not comparable between runtimes, not checked independently.</p><ul>' + speeds + "</ul>" : "") +
+      '<h4>Sources</h4><p class="note">' + r.sources.map(function (s) { return link(s.url, s.label); }).join(" · ") +
+      ". Read on " + esc(date(r.checked)) + ".</p>" +
+      '<p class="permalink"><a href="#' + esc(kind + "/" + r.id) + '">Link to this ' + esc(r.kind) + '</a> · <a href="' + REPO + esc(kind + "/" + r.id) +
+      '.json" rel="noopener">Record on GitHub</a></p></div></details>';
+  }
+  function toolMatches(r, f) {
+    if (f.use && (r.uses || []).indexOf(f.use) < 0) return false;
+    if (f.tags && toolTags(r).indexOf(f.tags) < 0) return false;
+    if (f.platform && r.platforms.tags.indexOf(f.platform) < 0) return false;
+    if (f.licence && r.licence["class"] !== f.licence) return false;
+    var hay = [r.name, r.id, r.command, r.use, r.maintainers].join(" ").toLowerCase();
+    return f.q.trim().toLowerCase().split(/\s+/).every(function (w) { return hay.indexOf(w) >= 0; });
+  }
+  function updateTools(box) {
+    var kind = box.getAttribute("data-software"), all = software[kind], f = { q: "" };
+    box.querySelectorAll(".filters [data-k]").forEach(function (e) { f[e.getAttribute("data-k")] = e.value; });
+    var list = all.filter(function (r) { return toolMatches(r, f); });
+    if (f.sort === "new") list.sort(function (a, b) { return String(b.version.date || "").localeCompare(String(a.version.date || "")); });
+    box.querySelector("[data-k=count]").textContent = list.length === all.length ? all.length + " " + kind : list.length + " of " + all.length + " " + kind;
+    box.querySelector("[data-k=list]").innerHTML = list.length ? list.map(function (r) { return toolCard(r, kind); }).join("")
+      : '<p class="empty">Nothing matches these filters.</p>';
+  }
+  function resetTools(box) {
+    box.querySelectorAll(".filters [data-k]").forEach(function (e) { e.value = ""; });
+    updateTools(box);
+  }
+  function openTool(box, id) {
+    if (!id) return;
+    var key = box.getAttribute("data-software") + "/" + id;
+    if (!document.getElementById(key)) resetTools(box);
+    var el = document.getElementById(key);
+    if (el) { el.open = true; el.scrollIntoView({ block: "start" }); }
+  }
+  function showTools(box, id) {
+    if (box.classList.contains("ready")) { openTool(box, id); return; }
+    var kind = box.getAttribute("data-software");
+    (loaded.software || (loaded.software = fetch(RAW + "software.json").then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })))
+      .then(function (d) {
+        software = d;
+        if (!box.classList.contains("ready")) {
+          ["input", "change"].forEach(function (ev) { box.querySelector(".filters").addEventListener(ev, function () { updateTools(box); }); });
+          box.querySelector("[data-k=reset]").addEventListener("click", function () { resetTools(box); });
+          box.classList.add("ready");
+          updateTools(box);
+        }
+        openTool(box, id);
+      })
+      .catch(function () {
+        delete loaded.software;
+        box.querySelector("[data-k=count]").textContent = "";
+        box.querySelector("[data-k=list]").innerHTML = '<p class="empty">The list could not be loaded. See the <a href="' + REPO + kind + '.md">table on GitHub</a>.</p>';
+      });
+  }
   function show(tab, sub) {
     document.querySelectorAll(".club-tabs [data-tab]").forEach(function (a) {
       a.setAttribute("aria-selected", a.getAttribute("data-tab") === tab ? "true" : "false");
@@ -256,6 +336,8 @@
     document.querySelectorAll(".club-panel").forEach(function (p) { p.hidden = p.getAttribute("data-panel") !== tab; });
     var box = document.querySelector('[data-doc-target="' + tab + '"][data-doc-src]');
     if (box) loadDoc(box, box.getAttribute("data-doc-src"));
+    var tools = document.querySelector('[data-software="' + tab + '"]');
+    if (tools) showTools(tools, sub);
     if (tab === "taxonomies") {
       var links = document.querySelectorAll(".tax-list a");
       var chosen = sub ? "taxonomies/" + sub + ".md" : links[0].getAttribute("data-doc");
@@ -267,7 +349,7 @@
     var h = decodeURIComponent(location.hash.slice(1)), parts = h.split("/");
     if (TABS[parts[0]]) {
       show(parts[0], parts[1]);
-      if (parts[1] || parts[0] !== "models") {
+      if ((parts[1] || parts[0] !== "models") && !(parts[1] && document.querySelector('[data-software="' + parts[0] + '"]'))) {
         var nav = document.querySelector(".club-tabs");
         if (nav && nav.getBoundingClientRect().top < 0) nav.scrollIntoView({ block: "start" });
       }
