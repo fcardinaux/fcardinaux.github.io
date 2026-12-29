@@ -198,8 +198,8 @@
   // ------------------------------------------------------------ tabs and documents
   var REPO = "https://github.com/fcardinaux/the-128gb-club/blob/main/";
   var RAW = "https://raw.githubusercontent.com/fcardinaux/the-128gb-club/main/";
-  var TABS = { models: 1, runtimes: 1, agents: 1, taxonomies: 1, glossary: 1, method: 1 };
-  var PAGES = { "runtimes.md": "#runtimes", "agents.md": "#agents", "glossary.md": "#glossary", "research-method.md": "#method", "model-comparison.md": "#models" };
+  var TABS = { models: 1, runtimes: 1, agents: 1, actors: 1, taxonomies: 1, glossary: 1, method: 1 };
+  var PAGES = { "runtimes.md": "#runtimes", "agents.md": "#agents", "actors.md": "#actors", "glossary.md": "#glossary", "research-method.md": "#method", "model-comparison.md": "#models" };
   var loaded = {};
 
   function resolve(base, href) {
@@ -251,7 +251,8 @@
   }
   // ------------------------------------------------------------ runtimes and agents (software.json)
   var USES = { coding: "Coding", assistant: "Personal assistant", general: "General" };
-  var software = null;
+  var ACTOR_TYPES = { company: "Company", foundation: "Foundation", research: "Research", person: "Person", ai: "AI" };
+  var software = {};
 
   function toolTags(r) { return (r.formats || r.local_models).tags; }
   function toolCard(r, kind) {
@@ -281,6 +282,34 @@
       '<p class="permalink"><a href="#' + esc(kind + "/" + r.id) + '">Link to this ' + esc(r.kind) + '</a> · <a href="' + REPO + esc(kind + "/" + r.id) +
       '.json" rel="noopener">Record on GitHub</a></p></div></details>';
   }
+  function countries(r) { return r.country ? r.country.split(", ") : []; }
+  function actorCard(r) {
+    var names = {};
+    software.actors.forEach(function (x) { names[x.id] = x.name; });
+    var related = r.actors.map(function (x) { return '<a href="#actors/' + esc(x) + '">' + esc(names[x] || x) + "</a>"; })
+      .concat(r.tools.map(function (x) { return '<a href="#' + esc(x) + '">' + esc(software.toolNames[x] || x) + "</a>"; })).join(" · ");
+    var org = r.type !== "person" && r.type !== "ai";
+    var rows = [["Role", rich(r.role)]];
+    if (org) rows.push(["People", rich(r.people || "Not found")], ["Funding", rich(r.funding || "Not found")]);
+    if (r.type !== "ai") rows.push(["Country", esc(r.country || "Not found")]);
+    if (related) rows.push(["Related", related]);
+    rows.push(["Wikipedia", r.wikipedia ? link(r.wikipedia.url, r.wikipedia.label) : "Not found"]);
+    return '<details class="model" id="' + esc("actors/" + r.id) + '"><summary>' +
+      '<span class="head"><span class="name">' + esc(r.name) + '</span><span class="cat">' + esc(ACTOR_TYPES[r.type] || r.type) + "</span></span>" +
+      '<span class="usage">' + rich(r.summary) + '</span><span class="chips">' +
+      countries(r).concat(r.tools.map(function (x) { return software.toolNames[x] || x; })).map(function (x) { return '<span class="chip">' + esc(x) + "</span>"; }).join("") +
+      '</span></summary><div class="body"><div class="facts-wrap"><table class="facts">' +
+      rows.map(function (x) { return "<tr><th>" + x[0] + "</th><td>" + x[1] + "</td></tr>"; }).join("") + "</table></div>" +
+      '<h4>Sources</h4><p class="note">' + r.sources.map(function (s) { return link(s.url, s.label); }).join(" · ") + ". Read on " + esc(date(r.checked)) + ".</p>" +
+      '<p class="permalink"><a href="#' + esc("actors/" + r.id) + '">Link to this entry</a> · <a href="' + REPO + esc("actors/" + r.id) +
+      '.json" rel="noopener">Record on GitHub</a></p></div></details>';
+  }
+  function actorMatches(r, f) {
+    if (f.type && r.type !== f.type) return false;
+    if (f.country && countries(r).indexOf(f.country) < 0) return false;
+    var hay = [r.name, r.id, r.summary, r.role, r.people].concat(r.tools.map(function (x) { return software.toolNames[x]; })).join(" ").toLowerCase();
+    return f.q.trim().toLowerCase().split(/\s+/).every(function (w) { return hay.indexOf(w) >= 0; });
+  }
   function toolMatches(r, f) {
     if (f.use && (r.uses || []).indexOf(f.use) < 0) return false;
     if (f.tags && toolTags(r).indexOf(f.tags) < 0) return false;
@@ -292,10 +321,10 @@
   function updateTools(box) {
     var kind = box.getAttribute("data-software"), all = software[kind], f = { q: "" };
     box.querySelectorAll(".filters [data-k]").forEach(function (e) { f[e.getAttribute("data-k")] = e.value; });
-    var list = all.filter(function (r) { return toolMatches(r, f); });
+    var list = all.filter(function (r) { return kind === "actors" ? actorMatches(r, f) : toolMatches(r, f); });
     if (f.sort === "new") list.sort(function (a, b) { return String(b.version.date || "").localeCompare(String(a.version.date || "")); });
     box.querySelector("[data-k=count]").textContent = list.length === all.length ? all.length + " " + kind : list.length + " of " + all.length + " " + kind;
-    box.querySelector("[data-k=list]").innerHTML = list.length ? list.map(function (r) { return toolCard(r, kind); }).join("")
+    box.querySelector("[data-k=list]").innerHTML = list.length ? list.map(function (r) { return kind === "actors" ? actorCard(r) : toolCard(r, kind); }).join("")
       : '<p class="empty">Nothing matches these filters.</p>';
   }
   function resetTools(box) {
@@ -312,10 +341,21 @@
   function showTools(box, id) {
     if (box.classList.contains("ready")) { openTool(box, id); return; }
     var kind = box.getAttribute("data-software");
-    (loaded.software || (loaded.software = fetch(RAW + "software.json").then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })))
+    var file = kind === "actors" ? "actors.json" : "software.json";
+    (loaded[file] || (loaded[file] = fetch(RAW + file).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })))
       .then(function (d) {
-        software = d;
+        if (kind === "actors") { software.actors = d.actors; software.toolNames = d.tools; }
+        else { software.runtimes = d.runtimes; software.agents = d.agents; }
         if (!box.classList.contains("ready")) {
+          if (kind === "actors") {
+            var seen = {};
+            d.actors.forEach(function (r) { countries(r).forEach(function (c) { seen[c] = (seen[c] || 0) + 1; }); });
+            Object.keys(seen).sort().forEach(function (c) {
+              var o = document.createElement("option");
+              o.value = c; o.textContent = c + " (" + seen[c] + ")";
+              box.querySelector("[data-k=country]").appendChild(o);
+            });
+          }
           ["input", "change"].forEach(function (ev) { box.querySelector(".filters").addEventListener(ev, function () { updateTools(box); }); });
           box.querySelector("[data-k=reset]").addEventListener("click", function () { resetTools(box); });
           box.classList.add("ready");
@@ -324,7 +364,7 @@
         openTool(box, id);
       })
       .catch(function () {
-        delete loaded.software;
+        delete loaded[file];
         box.querySelector("[data-k=count]").textContent = "";
         box.querySelector("[data-k=list]").innerHTML = '<p class="empty">The list could not be loaded. See the <a href="' + REPO + kind + '.md">table on GitHub</a>.</p>';
       });
