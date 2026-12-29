@@ -115,6 +115,7 @@
       '<span class="head"><span class="name">' + esc(r.name) + '</span><span class="cat">' + esc(data.categories[r.category] || r.category) + "</span></span>" +
       '<span class="usage">' + esc(r.usage) + '</span><span class="chips">' + chips + "</span></summary>" +
       '<div class="body">' +
+      (r.inputs ? '<p class="note">' + esc("Input: " + kinds(r.inputs) + " · Output: " + kinds(r.outputs)) + "</p>" : "") +
       "<h4>What users say</h4><p><strong>" + rich(web.verdict) + "</strong></p>" +
       (web.summary ? "<p>" + rich(web.summary) + "</p>" : "") +
       (web.scope ? '<p class="note">Searched ' + esc(date(web.searched)) + ". " + rich(web.scope) + "</p>" : "") +
@@ -127,7 +128,17 @@
       "</div></details>";
   }
 
-  function matches(r, q, cat, lic, fits, fb) {
+  // Kinds of input and output: a model is kept when it has all the ticked ones.
+  var KINDS = { text: "Text", image: "Image", video: "Video", audio: "Audio", midi: "MIDI", series: "Time series", mask: "Mask or boxes",
+    "3d": "3D", vector: "Vector", score: "Score", other: "Other" };
+  function kinds(list) { return (list || []).map(function (k) { return KINDS[k] || k; }).join(", "); }
+  function hasAll(list, wanted) { return wanted.every(function (k) { return (list || []).indexOf(k) >= 0; }); }
+  function ticked(k) {
+    return Array.prototype.map.call(els[k].querySelectorAll("input:checked"), function (i) { return i.value; });
+  }
+
+  function matches(r, q, cat, lic, fits, fb, inputs, outputs) {
+    if (!hasAll(r.inputs, inputs) || !hasAll(r.outputs, outputs)) return false;
     if (cat && r.category !== cat) return false;
     if (lic === "open" && r.derived.licence_class === "other") return false;
     if (lic && lic !== "open" && r.derived.licence_class !== lic) return false;
@@ -143,8 +154,8 @@
 
   function update() {
     var q = els.q.value.trim().toLowerCase(), cat = els.cat.value, lic = els.lic.value, fits = els.fits.checked,
-      fb = els.fb.value, sort = els.sort.value;
-    var list = data.models.filter(function (r) { return matches(r, q, cat, lic, fits, fb); });
+      fb = els.fb.value, sort = els.sort.value, inputs = ticked("inputs"), outputs = ticked("outputs");
+    var list = data.models.filter(function (r) { return matches(r, q, cat, lic, fits, fb, inputs, outputs); });
     list.sort(function (a, b) {
       if (sort === "new") return String(fact(b, "release_date")).localeCompare(String(fact(a, "release_date")));
       if (sort === "small") return (a.derived.size_min_gb == null ? 1e9 : a.derived.size_min_gb) - (b.derived.size_min_gb == null ? 1e9 : b.derived.size_min_gb);
@@ -167,6 +178,7 @@
   }
   function reset() {
     els.q.value = ""; els.cat.value = ""; els.lic.value = ""; els.fits.checked = false; els.fb.value = ""; els.sort.value = "";
+    root.querySelectorAll(".kinds input").forEach(function (i) { i.checked = false; });
     update();
   }
 
@@ -174,7 +186,7 @@
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (d) {
       data = d;
-      ["q", "cat", "lic", "fits", "fb", "sort", "count", "list"].forEach(function (k) { els[k] = root.querySelector("[data-k=" + k + "]"); });
+      ["q", "cat", "lic", "fits", "fb", "sort", "count", "list", "inputs", "outputs"].forEach(function (k) { els[k] = root.querySelector("[data-k=" + k + "]"); });
       var per = {};
       d.models.forEach(function (r) { per[r.category] = (per[r.category] || 0) + 1; });
       Object.keys(d.categories).forEach(function (k) {
@@ -182,6 +194,16 @@
         var o = document.createElement("option");
         o.value = k; o.textContent = d.categories[k] + " (" + per[k] + ")";
         els.cat.appendChild(o);
+      });
+      ["inputs", "outputs"].forEach(function (f) {
+        Object.keys(KINDS).forEach(function (k) {
+          var n = d.models.filter(function (r) { return hasAll(r[f], [k]); }).length;
+          if (!n) return;
+          var l = document.createElement("label"), i = document.createElement("input");
+          i.type = "checkbox"; i.value = k;
+          l.appendChild(i); l.appendChild(document.createTextNode(KINDS[k] + " (" + n + ")"));
+          els[f].appendChild(l);
+        });
       });
       root.querySelector(".updated").textContent = "Data of " + date(d.generated) + ".";
       ["input", "change"].forEach(function (ev) { root.querySelector(".filters").addEventListener(ev, update); });

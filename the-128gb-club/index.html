@@ -52,6 +52,10 @@ description: Open-weight AI models for machines with 128 GB of unified memory - 
   .filters label[hidden] { display:none; }
   .filters label.check { flex-direction:row; align-items:center; gap:8px; align-self:end; padding-bottom:9px; color:var(--ink); font-size:.95em; }
   .filters input[type=search], .filters select { font:inherit; font-size:16px; color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:8px 10px; width:100%; box-sizing:border-box; }
+  .filters fieldset.kinds { grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:6px 8px; margin:0; padding:0; border:0; min-width:0; }
+  .filters fieldset.kinds legend { padding:0; margin-bottom:4px; font-size:.85em; color:var(--muted); }
+  .filters fieldset.kinds label { flex-direction:row; align-items:center; gap:6px; padding:5px 10px; border:1px solid var(--line); border-radius:999px; background:var(--surface); color:var(--ink); font-size:.9em; cursor:pointer; }
+  .filters fieldset.kinds label:has(input:checked) { border-color:var(--accent); }
   .filters input[type=checkbox] { width:18px; height:18px; accent-color:var(--accent); }
   .browser-bar { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; align-items:baseline; margin:4px 0 12px; color:var(--muted); font-size:.9em; }
   .browser-bar button { font:inherit; color:var(--accent); background:none; border:0; padding:0; cursor:pointer; text-decoration:underline; }
@@ -178,6 +182,8 @@ description: Open-weight AI models for machines with 128 GB of unified memory - 
       <option value="feedback">Most comments</option>
     </select></label>
     <label class="check"><input type="checkbox" data-k="fits"> Fits in 128&nbsp;GB</label>
+    <fieldset class="kinds" data-k="inputs"><legend>Inputs (accepts all the ticked kinds)</legend></fieldset>
+    <fieldset class="kinds" data-k="outputs"><legend>Outputs (produces all the ticked kinds)</legend></fieldset>
   </div>
   <div class="browser-bar"><span><strong data-k="count">Loading…</strong> <span class="updated"></span></span><button type="button" data-k="reset">Reset filters</button></div>
   <div data-k="list"></div>
