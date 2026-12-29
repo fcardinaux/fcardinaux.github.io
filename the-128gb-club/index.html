@@ -49,6 +49,7 @@ description: Open-weight AI models for machines with 128 GB of unified memory - 
   #club-browser .lead { margin:0 0 12px; color:var(--muted); }
   .filters { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(180px, 100%), 1fr)); gap:10px; margin:0 0 10px; }
   .filters label { display:flex; flex-direction:column; gap:4px; font-size:.85em; color:var(--muted); }
+  .filters label[hidden] { display:none; }
   .filters label.check { flex-direction:row; align-items:center; gap:8px; align-self:end; padding-bottom:9px; color:var(--ink); font-size:.95em; }
   .filters input[type=search], .filters select { font:inherit; font-size:16px; color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:8px 10px; width:100%; box-sizing:border-box; }
   .filters input[type=checkbox] { width:18px; height:18px; accent-color:var(--accent); }
@@ -266,7 +267,7 @@ description: Open-weight AI models for machines with 128 GB of unified memory - 
 
 <div class="club-panel" data-panel="actors" role="tabpanel" hidden>
 <div class="software" data-software="actors">
-  <p class="lead">Organisations and people behind the open models, the runtimes and the agents. Public, professional facts only, no ranking; the list is not complete. Also as <a href="https://github.com/fcardinaux/the-128gb-club/blob/main/actors.md">tables on GitHub</a>.</p>
+  <p class="lead">Organisations and people behind the open models, the runtimes and the agents, or who teach how to use them. Public, professional facts only, no ranking; the list is not complete. Also as <a href="https://github.com/fcardinaux/the-128gb-club/blob/main/actors.md">tables on GitHub</a>.</p>
   <div class="filters">
     <label>Search<input type="search" data-k="q" placeholder="Name, tool or company" autocomplete="off"></label>
     <label>Type<select data-k="type">
@@ -276,6 +277,22 @@ description: Open-weight AI models for machines with 128 GB of unified memory - 
       <option value="research">Research</option>
       <option value="person">People</option>
       <option value="ai">AI</option>
+    </select></label>
+    <label>Field<select data-k="field">
+      <option value="">All fields</option>
+      <option value="models">Models</option>
+      <option value="runtimes">Runtimes and local tools</option>
+      <option value="agents">Agents</option>
+      <option value="research">Research</option>
+      <option value="teaching">Teaching</option>
+      <option value="video">Video channels</option>
+      <option value="labelling">Data labelling</option>
+      <option value="hardware">Hardware</option>
+    </select></label>
+    <label hidden>Content language<select data-k="language">
+      <option value="">Any language</option>
+      <option value="English">English</option>
+      <option value="French">French</option>
     </select></label>
     <label>Country<select data-k="country"><option value="">Any country</option></select></label>
   </div>

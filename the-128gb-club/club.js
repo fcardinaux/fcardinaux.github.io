@@ -252,6 +252,7 @@
   // ------------------------------------------------------------ runtimes and agents (software.json)
   var USES = { coding: "Coding", assistant: "Personal assistant", general: "General" };
   var ACTOR_TYPES = { company: "Company", foundation: "Foundation", research: "Research", person: "Person", ai: "AI" };
+  var ACTOR_FIELDS = { models: "Models", runtimes: "Runtimes and local tools", agents: "Agents", research: "Research", teaching: "Teaching", video: "Video channels", labelling: "Data labelling", hardware: "Hardware" };
   var software = {};
 
   function toolTags(r) { return (r.formats || r.local_models).tags; }
@@ -289,11 +290,14 @@
     var related = r.actors.map(function (x) { return '<a href="#actors/' + esc(x) + '">' + esc(names[x] || x) + "</a>"; })
       .concat(r.tools.map(function (x) { return '<a href="#' + esc(x) + '">' + esc(software.toolNames[x] || x) + "</a>"; })).join(" · ");
     var org = r.type !== "person" && r.type !== "ai";
+    var links = (r.links || []).concat(r.wikipedia ? [r.wikipedia] : []).map(function (s) { return link(s.url, s.label); }).join(" · ");
     var rows = [["Role", rich(r.role)]];
+    if (links) rows.push(["Links", links]);
     if (org) rows.push(["People", rich(r.people || "Not found")], ["Funding", rich(r.funding || "Not found")]);
+    if (r.fields) rows.push(["Field", r.fields.map(function (x) { return esc(ACTOR_FIELDS[x] || x); }).join(", ")]);
+    if (r.content_languages) rows.push(["Content language", esc(r.content_languages.join(", "))]);
     if (r.type !== "ai") rows.push(["Country", esc(r.country || "Not found")]);
     if (related) rows.push(["Related", related]);
-    rows.push(["Wikipedia", r.wikipedia ? link(r.wikipedia.url, r.wikipedia.label) : "Not found"]);
     return '<details class="model" id="' + esc("actors/" + r.id) + '"><summary>' +
       '<span class="head"><span class="name">' + esc(r.name) + '</span><span class="cat">' + esc(ACTOR_TYPES[r.type] || r.type) + "</span></span>" +
       '<span class="usage">' + rich(r.summary) + '</span><span class="chips">' +
@@ -306,6 +310,8 @@
   }
   function actorMatches(r, f) {
     if (f.type && r.type !== f.type) return false;
+    if (f.field && (r.fields || []).indexOf(f.field) < 0) return false;
+    if (f.language && (r.content_languages || []).indexOf(f.language) < 0) return false;
     if (f.country && countries(r).indexOf(f.country) < 0) return false;
     var hay = [r.name, r.id, r.summary, r.role, r.people].concat(r.tools.map(function (x) { return software.toolNames[x]; })).join(" ").toLowerCase();
     return f.q.trim().toLowerCase().split(/\s+/).every(function (w) { return hay.indexOf(w) >= 0; });
@@ -320,6 +326,12 @@
   }
   function updateTools(box) {
     var kind = box.getAttribute("data-software"), all = software[kind], f = { q: "" };
+    var lang = box.querySelector("[data-k=language]");
+    if (lang) { // only useful for courses and videos
+      var field = box.querySelector("[data-k=field]").value;
+      lang.parentNode.hidden = field !== "teaching" && field !== "video";
+      if (lang.parentNode.hidden) lang.value = "";
+    }
     box.querySelectorAll(".filters [data-k]").forEach(function (e) { f[e.getAttribute("data-k")] = e.value; });
     var list = all.filter(function (r) { return kind === "actors" ? actorMatches(r, f) : toolMatches(r, f); });
     if (f.sort === "new") list.sort(function (a, b) { return String(b.version.date || "").localeCompare(String(a.version.date || "")); });
