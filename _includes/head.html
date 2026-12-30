@@ -3,20 +3,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
   <title>{% if page.title %}{{ page.title }} · {% endif %}{{ site.title }}</title>
-  <meta name="description" content="{% if page.excerpt %}{{ page.excerpt | strip_html | strip_newlines | truncate: 155 }}{% else %}{{ site.description }}{% endif %}">
+  <meta name="description" content="{% if page.excerpt %}{{ page.excerpt | strip_html | strip_newlines | truncate: 155 }}{% elsif page.description %}{{ page.description }}{% else %}{{ site.description }}{% endif %}">
   <meta name="color-scheme" content="dark light">
   <meta name="author" content="{{ site.title }}">
 
-  {% comment %} The card shown when a link is shared; made from _social/card.html. {% endcomment %}
+  {% comment %} The card shown when a link is shared; made from _social/card.html. A page can name its own with social_image and social_image_alt. {% endcomment %}
   <meta property="og:type" content="{% if page.date %}article{% else %}website{% endif %}">
   <meta property="og:site_name" content="{{ site.title }}">
   <meta property="og:title" content="{% if page.title %}{{ page.title }}{% else %}{{ site.title }}{% endif %}">
-  <meta property="og:description" content="{% if page.excerpt %}{{ page.excerpt | strip_html | strip_newlines | truncate: 155 }}{% else %}{{ site.description }}{% endif %}">
+  <meta property="og:description" content="{% if page.excerpt %}{{ page.excerpt | strip_html | strip_newlines | truncate: 155 }}{% elsif page.description %}{{ page.description }}{% else %}{{ site.description }}{% endif %}">
   <meta property="og:url" content="{{ page.url | replace: 'index.html', '' | absolute_url }}">
-  <meta property="og:image" content="{{ '/assets/social.png' | absolute_url }}?v=2">
+  <meta property="og:image" content="{% if page.social_image %}{{ page.social_image | absolute_url }}{% else %}{{ '/assets/social.png' | absolute_url }}?v=2{% endif %}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Whispering to AI, Listening to Knights — a chess board beside the words">
+  <meta property="og:image:alt" content="{% if page.social_image_alt %}{{ page.social_image_alt }}{% else %}Whispering to AI, Listening to Knights — a chess board beside the words{% endif %}">
   {% if page.date %}<meta property="article:published_time" content="{{ page.date | date_to_xmlschema }}">
   <meta property="article:author" content="{{ site.title }}">
   {% else %}{% comment %} Pages without a date of their own (home, club page): the date this version was published, i.e. the last site build. {% endcomment %}<meta name="publish_date" property="og:publish_date" content="{{ site.time | date_to_xmlschema }}">
