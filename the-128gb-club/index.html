@@ -153,6 +153,7 @@ social_image_alt: The 128 GB Club - its logo and a smiling memory chip beside th
   <a href="#runtimes" role="tab" data-tab="runtimes">Runtimes</a>
   <a href="#agents" role="tab" data-tab="agents">Agents</a>
   <a href="#training" role="tab" data-tab="training">Training</a>
+  <a href="#companions" role="tab" data-tab="companions">Companion tools</a>
   <a href="#actors" role="tab" data-tab="actors">Actors</a>
   <a href="#taxonomies" role="tab" data-tab="taxonomies">Taxonomies</a>
   <a href="#glossary" role="tab" data-tab="glossary">Glossary</a>
@@ -307,6 +308,61 @@ social_image_alt: The 128 GB Club - its logo and a smiling memory chip beside th
       <option>XGBoost</option>
       <option>Hugging Face</option>
       <option>MLX</option>
+    </select></label>
+    <label>Platform<select data-k="platform">
+      <option value="">Any platform</option>
+      <option>macOS</option>
+      <option>Linux</option>
+      <option>Windows</option>
+      <option>Android</option>
+      <option>iOS</option>
+    </select></label>
+    <label>Licence<select data-k="licence">
+      <option value="">Any licence</option>
+      <option>Apache 2.0</option>
+      <option>MIT</option>
+      <option value="other">Other licences</option>
+    </select></label>
+    <label>Sort<select data-k="sort">
+      <option value="">By name</option>
+      <option value="new">Latest version first</option>
+    </select></label>
+  </div>
+  <div class="browser-bar"><span><strong data-k="count">Loading…</strong></span><button type="button" data-k="reset">Reset filters</button></div>
+  <div data-k="list"></div>
+  <p class="empty">"Not found" means that the official pages read do not say it, not that the thing does not exist. The number of security advisories is not a measure of safety: it also depends on how much a project is examined and on whether it publishes what it fixes.</p>
+</div>
+</div>
+
+<div class="club-panel" data-panel="companions" role="tabpanel" hidden>
+  <div class="software" data-software="companions">
+  <p class="lead">Software that is not AI itself, but that a model or an agent can drive, by writing a script or through an MCP server; 3D modelling for a start. A script written by a model is a program: it can change or delete files unless it is confined. Facts only, no ranking. Also as <a href="https://github.com/fcardinaux/the-128gb-club/blob/main/companions.md">one table on GitHub</a>.</p>
+  <div class="filters">
+    <label>Search<input type="search" data-k="q" placeholder="Name, use or maintainer" autocomplete="off"></label>
+    <label>Domain<select data-k="domain">
+      <option value="">Any domain</option>
+      <option>3D scenes and animation</option>
+      <option>CAD and 3D printing</option>
+    </select></label>
+    <label>Driven by<select data-k="control">
+      <option value="">Anything</option>
+      <option>Python</option>
+      <option>Own script language</option>
+      <option>Command line</option>
+      <option>Official MCP server</option>
+      <option>Third-party MCP server</option>
+    </select></label>
+    <label>Exports<select data-k="tags">
+      <option value="">Any format</option>
+      <option>STL</option>
+      <option>STEP</option>
+      <option>3MF</option>
+      <option>GLB</option>
+      <option>OBJ</option>
+      <option>FBX</option>
+      <option>USD</option>
+      <option>DXF</option>
+      <option>SVG</option>
     </select></label>
     <label>Platform<select data-k="platform">
       <option value="">Any platform</option>

@@ -220,8 +220,8 @@
   // ------------------------------------------------------------ tabs and documents
   var REPO = "https://github.com/fcardinaux/the-128gb-club/blob/main/";
   var RAW = "https://raw.githubusercontent.com/fcardinaux/the-128gb-club/main/";
-  var TABS = { models: 1, runtimes: 1, agents: 1, training: 1, actors: 1, taxonomies: 1, glossary: 1, method: 1 };
-  var PAGES = { "runtimes.md": "#runtimes", "agents.md": "#agents", "training.md": "#training", "actors.md": "#actors", "glossary.md": "#glossary", "research-method.md": "#method", "model-comparison.md": "#models" };
+  var TABS = { models: 1, runtimes: 1, agents: 1, training: 1, companions: 1, actors: 1, taxonomies: 1, glossary: 1, method: 1 };
+  var PAGES = { "runtimes.md": "#runtimes", "agents.md": "#agents", "training.md": "#training", "companions.md": "#companions", "actors.md": "#actors", "glossary.md": "#glossary", "research-method.md": "#method", "model-comparison.md": "#models" };
   var loaded = {};
 
   function resolve(base, href) {
@@ -277,13 +277,13 @@
   var ACTOR_FIELDS = { models: "Models", runtimes: "Runtimes and local tools", agents: "Agents", training: "Training tools", research: "Research", teaching: "Teaching", video: "Video channels", labelling: "Data labelling", hardware: "Hardware" };
   var software = {};
 
-  function toolTags(r) { return (r.formats || r.local_models || r.frameworks).tags; }
-  function kindName(kind) { return kind === "training" ? "training tools" : kind; }
+  function toolTags(r) { return (r.formats || r.local_models || r.frameworks || r.files).tags; }
+  function kindName(kind) { return { training: "training tools", companions: "companion tools" }[kind] || kind; }
   function toolCard(r, kind) {
     var chips = '<span class="chip lic' + (r.licence["class"] === "other" ? " other" : "") + '">' +
       esc(r.licence["class"] === "other" ? "Other licence" : r.licence["class"]) + "</span>" +
       (r.version.date ? '<span class="chip">' + esc(month(r.version.date)) + "</span>" : "") +
-      ((r.trains || {}).tags || []).concat(toolTags(r), r.platforms.tags).map(function (x) { return '<span class="chip">' + esc(x) + "</span>"; }).join("");
+      ((r.trains || r.control || {}).tags || []).concat(toolTags(r), r.platforms.tags).map(function (x) { return '<span class="chip">' + esc(x) + "</span>"; }).join("");
     var rows = [
       ["Licence", r.licence.text],
       ["Version", r.version.text + (r.version.date ? ", " + date(r.version.date) : "")],
@@ -293,6 +293,9 @@
       r.local_models ? [["Local models", r.local_models.text]] : [],
       r.trains ? [["Trains or labels", r.trains.text]] : [],
       r.methods ? [["Methods", r.methods.text]] : [],
+      r.domains ? [["Domain", r.domains.text]] : [],
+      r.control ? [["How a model drives it", r.control.text]] : [],
+      r.files ? [["Files", r.files.text]] : [],
       r.frameworks ? [["Frameworks", r.frameworks.text]] : [], [
       ["Maintainers", r.maintainers], ["Funding", r.funding],
       ["What it downloads or sends", r.data], ["Published security advisories", r.advisories]
@@ -302,13 +305,13 @@
     }).join("");
     return '<details class="model" id="' + esc(kind + "/" + r.id) + '"><summary>' +
       '<span class="head"><span class="name">' + esc(r.name) + '</span><span class="cat">' +
-      esc((r.uses || (r.methods || {}).tags || []).map(function (u) { return USES[u] || u; }).join(", ")) + "</span></span>" +
+      esc((r.uses || (r.methods || r.domains || {}).tags || []).map(function (u) { return USES[u] || u; }).join(", ")) + "</span></span>" +
       '<span class="usage">' + rich(r.use) + '</span><span class="chips">' + chips + "</span></summary>" +
       '<div class="body"><div class="facts-wrap"><table class="facts">' + rows + "</table></div>" +
       (speeds ? '<h4>Speeds claimed by the authors</h4><p class="note">Tokens per second on an M5 Max, measured by the authors with their own settings: not comparable between runtimes, not checked independently.</p><ul>' + speeds + "</ul>" : "") +
       '<h4>Sources</h4><p class="note">' + r.sources.map(function (s) { return link(s.url, s.label); }).join(" · ") +
       ". Read on " + esc(date(r.checked)) + ".</p>" +
-      '<p class="permalink"><a href="#' + esc(kind + "/" + r.id) + '">Link to this ' + esc(r.kind === "training" ? "tool" : r.kind) + '</a> · <a href="' + REPO + esc(kind + "/" + r.id) +
+      '<p class="permalink"><a href="#' + esc(kind + "/" + r.id) + '">Link to this ' + esc(r.kind === "training" || r.kind === "companion" ? "tool" : r.kind) + '</a> · <a href="' + REPO + esc(kind + "/" + r.id) +
       '.json" rel="noopener">Record on GitHub</a></p></div></details>';
   }
   function countries(r) { return r.country ? r.country.split(", ") : []; }
@@ -346,6 +349,8 @@
   }
   function toolMatches(r, f) {
     if (f.use && (r.uses || []).indexOf(f.use) < 0) return false;
+    if (f.domain && r.domains.tags.indexOf(f.domain) < 0) return false;
+    if (f.control && r.control.tags.indexOf(f.control) < 0) return false;
     if (f.trains && r.trains.tags.indexOf(f.trains) < 0) return false;
     if (f.method && r.methods.tags.indexOf(f.method) < 0) return false;
     if (f.tags && toolTags(r).indexOf(f.tags) < 0) return false;
@@ -387,7 +392,7 @@
     (loaded[file] || (loaded[file] = fetch(RAW + file).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })))
       .then(function (d) {
         if (kind === "actors") { software.actors = d.actors; software.toolNames = d.tools; }
-        else { software.runtimes = d.runtimes; software.agents = d.agents; software.training = d.training || []; }
+        else { software.runtimes = d.runtimes; software.agents = d.agents; software.training = d.training || []; software.companions = d.companions || []; }
         if (!box.classList.contains("ready")) {
           if (kind === "actors") {
             var seen = {};
