@@ -152,6 +152,7 @@ social_image_alt: The 128 GB Club - its logo and a smiling memory chip beside th
   <a href="#models" role="tab" data-tab="models">Models</a>
   <a href="#runtimes" role="tab" data-tab="runtimes">Runtimes</a>
   <a href="#agents" role="tab" data-tab="agents">Agents</a>
+  <a href="#training" role="tab" data-tab="training">Training</a>
   <a href="#actors" role="tab" data-tab="actors">Actors</a>
   <a href="#taxonomies" role="tab" data-tab="taxonomies">Taxonomies</a>
   <a href="#glossary" role="tab" data-tab="glossary">Glossary</a>
@@ -273,9 +274,68 @@ social_image_alt: The 128 GB Club - its logo and a smiling memory chip beside th
 </div>
 </div>
 
+<div class="club-panel" data-panel="training" role="tabpanel" hidden>
+  <div class="software" data-software="training">
+  <p class="lead">Software to label training data, to train models or to adapt them to new data (fine-tuning); open source unless the licence says otherwise. Not every tool suits a single machine: see the platforms. Facts only, no ranking. Also as <a href="https://github.com/fcardinaux/the-128gb-club/blob/main/training.md">one table on GitHub</a>.</p>
+  <div class="filters">
+    <label>Search<input type="search" data-k="q" placeholder="Name, use or maintainer" autocomplete="off"></label>
+    <label>Trains or labels<select data-k="trains">
+      <option value="">Anything</option>
+      <option>Language models</option>
+      <option>Image recognition</option>
+      <option>Image generation</option>
+      <option>Video</option>
+      <option>Speech and sound</option>
+      <option>Tables</option>
+      <option>Time series</option>
+      <option>3D</option>
+    </select></label>
+    <label>Method<select data-k="method">
+      <option value="">Any method</option>
+      <option>LoRA or QLoRA</option>
+      <option>Full training or fine-tuning</option>
+      <option>Reinforcement or preference learning</option>
+      <option>Federated learning</option>
+      <option>Data labelling</option>
+    </select></label>
+    <label>Framework<select data-k="tags">
+      <option value="">Any framework</option>
+      <option>PyTorch</option>
+      <option>TensorFlow</option>
+      <option>JAX</option>
+      <option>scikit-learn</option>
+      <option>XGBoost</option>
+      <option>Hugging Face</option>
+      <option>MLX</option>
+    </select></label>
+    <label>Platform<select data-k="platform">
+      <option value="">Any platform</option>
+      <option>macOS</option>
+      <option>Linux</option>
+      <option>Windows</option>
+      <option>Android</option>
+      <option>iOS</option>
+    </select></label>
+    <label>Licence<select data-k="licence">
+      <option value="">Any licence</option>
+      <option>Apache 2.0</option>
+      <option>MIT</option>
+      <option value="other">Other licences</option>
+    </select></label>
+    <label>Sort<select data-k="sort">
+      <option value="">By name</option>
+      <option value="new">Latest version first</option>
+    </select></label>
+  </div>
+  <div class="browser-bar"><span><strong data-k="count">Loading…</strong></span><button type="button" data-k="reset">Reset filters</button></div>
+  <div data-k="list"></div>
+  <p class="empty">"Not found" means that the official pages read do not say it, not that the thing does not exist. The number of security advisories is not a measure of safety: it also depends on how much a project is examined and on whether it publishes what it fixes.</p>
+</div>
+</div>
+
 <div class="club-panel" data-panel="actors" role="tabpanel" hidden>
 <div class="software" data-software="actors">
-  <p class="lead">Organisations and people behind the open models, the runtimes and the agents, or who teach how to use them. Public, professional facts only, no ranking; the list is not complete. Also as <a href="https://github.com/fcardinaux/the-128gb-club/blob/main/actors.md">tables on GitHub</a>.</p>
+  <p class="lead">Organisations and people behind the open models, the runtimes, the agents and the training tools, or who teach how to use them. Public, professional facts only, no ranking; the list is not complete. Also as <a href="https://github.com/fcardinaux/the-128gb-club/blob/main/actors.md">tables on GitHub</a>.</p>
   <div class="filters">
     <label>Search<input type="search" data-k="q" placeholder="Name, tool or company" autocomplete="off"></label>
     <label>Type<select data-k="type">
@@ -291,6 +351,7 @@ social_image_alt: The 128 GB Club - its logo and a smiling memory chip beside th
       <option value="models">Models</option>
       <option value="runtimes">Runtimes and local tools</option>
       <option value="agents">Agents</option>
+      <option value="training">Training tools</option>
       <option value="research">Research</option>
       <option value="teaching">Teaching</option>
       <option value="video">Video channels</option>
