@@ -206,6 +206,7 @@
         });
       });
       root.querySelector(".updated").textContent = "Data of " + date(d.generated) + ".";
+      lastUpdate([d.generated]);
       ["input", "change"].forEach(function (ev) { root.querySelector(".filters").addEventListener(ev, update); });
       root.querySelector("[data-k=reset]").addEventListener("click", reset);
       root.classList.add("ready");
@@ -223,6 +224,20 @@
   var TABS = { models: 1, runtimes: 1, agents: 1, training: 1, companions: 1, actors: 1, taxonomies: 1, glossary: 1, method: 1 };
   var PAGES = { "runtimes.md": "#runtimes", "agents.md": "#agents", "training.md": "#training", "companions.md": "#companions", "actors.md": "#actors", "glossary.md": "#glossary", "research-method.md": "#method", "model-comparison.md": "#models" };
   var loaded = {};
+  // "Last update" above the tabs: the most recent date found in the data, models, tools and actors.
+  var newest = "";
+  function lastUpdate(dates) {
+    dates.forEach(function (x) { if (/^\d{4}-\d{2}-\d{2}$/.test(x || "") && x > newest) newest = x; });
+    if (newest) document.querySelector(".club-updated").textContent = "Last update: " + date(newest);
+  }
+  function loadJson(file) {
+    return loaded[file] || (loaded[file] = fetch(RAW + file).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }));
+  }
+  [["software.json", ["runtimes", "agents", "training", "companions"]], ["actors.json", ["actors"]]].forEach(function (x) {
+    loadJson(x[0]).then(function (d) {
+      x[1].forEach(function (k) { lastUpdate((d[k] || []).map(function (r) { return r.checked; })); });
+    }).catch(function () { delete loaded[x[0]]; });
+  });
 
   function resolve(base, href) {
     var parts = base.split("/").slice(0, -1);
@@ -389,7 +404,7 @@
     if (box.classList.contains("ready")) { openTool(box, id); return; }
     var kind = box.getAttribute("data-software");
     var file = kind === "actors" ? "actors.json" : "software.json";
-    (loaded[file] || (loaded[file] = fetch(RAW + file).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })))
+    loadJson(file)
       .then(function (d) {
         if (kind === "actors") { software.actors = d.actors; software.toolNames = d.tools; }
         else { software.runtimes = d.runtimes; software.agents = d.agents; software.training = d.training || []; software.companions = d.companions || []; }
